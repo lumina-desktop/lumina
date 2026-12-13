@@ -79,6 +79,14 @@ LSession::LSession(int &argc, char ** argv) : LSingleApplication(argc, argv, "lu
   connect(this, SIGNAL(screenAdded(QScreen*)), this, SLOT(screensChanged()) );
   connect(this, SIGNAL(screenRemoved(QScreen*)), this, SLOT(screensChanged()) );
   connect(this, SIGNAL(primaryScreenChanged(QScreen*)), this, SLOT(screensChanged()) );
+  //Resolution changes on an existing screen (replaces the Qt5 QDesktopWidget::resized() signal)
+  const QList<QScreen*> curScreens = QGuiApplication::screens();
+  for(QScreen *scrn : curScreens){
+    connect(scrn, SIGNAL(geometryChanged(QRect)), this, SLOT(screensChanged()) );
+  }
+  connect(this, &QGuiApplication::screenAdded, this, [this](QScreen *scrn){
+    connect(scrn, SIGNAL(geometryChanged(QRect)), this, SLOT(screensChanged()) );
+  });
 
   // Clipboard
   ignoreClipboard = false;
