@@ -273,15 +273,15 @@ void LOS::changeAudioVolume(int percentdiff){
 #if __FreeBSD_version < 1400000
       QString info = LUtils::getCmdOutput("mixer -S vol").join(":").simplified(); //ignores any other lines
       if(!info.isEmpty()){
-        int L = info.section(":",1,1).toInt();
-        int R = info.section(":",2,2).toInt();
+        int L = info.section(":",1,1).toInt() + percentdiff;
+        int R = info.section(":",2,2).toInt() + percentdiff;
 #else
       // Produce something like vol.volume=0.26:0.26=vol.mute=0=
       // Multiple lines are joined, separated by '='
       QString info = LUtils::getCmdOutput("mixer -o vol").join("=").simplified();
       if(!info.isEmpty()){
-        int L = qRound(info.section(QRegularExpression("[=:]"),1,1).toDouble() * 100.0);
-        int R = qRound(info.section(QRegularExpression("[=:]"),2,2).toDouble() * 100.0);
+        int L = qRound(info.section(QRegularExpression("[=:]"),1,1).toDouble() * 100.0) + percentdiff;
+        int R = qRound(info.section(QRegularExpression("[=:]"),2,2).toDouble() * 100.0) + percentdiff;
 #endif
       //Check bounds
       if(L<0){L=0;}else if(L>100){L=100;}
