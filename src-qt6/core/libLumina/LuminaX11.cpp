@@ -532,6 +532,9 @@ void LXCB::SelectInput(WId win, bool isEmbed){
   }else{
     mask = XCB_EVENT_MASK_FOCUS_CHANGE | XCB_EVENT_MASK_PROPERTY_CHANGE;
   }
+  xcb_get_window_attributes_reply_t *attr = xcb_get_window_attributes_reply(LuminaX11Bridge::connection(),
+		xcb_get_window_attributes(LuminaX11Bridge::connection(), win), NULL);
+  if(attr != 0){ mask |= attr->your_event_mask; free(attr); }
   xcb_change_window_attributes(LuminaX11Bridge::connection(), win, XCB_CW_EVENT_MASK, &mask );
 }
 
